@@ -1,4 +1,4 @@
-// Shared in-memory light/dark theme toggle (zero cookies/localStorage, zero innerHTML)
+// In-memory theme toggle; intentionally avoids cookies and storage to match privacy policy.
 (function initTheme() {
   "use strict";
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -42,7 +42,7 @@
     const dark = isDark();
     btn.setAttribute("aria-pressed", String(dark));
     lbl.textContent = dark ? "라이트 모드" : "다크 모드";
-    if (metaTheme) metaTheme.setAttribute("content", dark ? "#08121A" : "#FAF9F6");
+    if (metaTheme) metaTheme.setAttribute("content", dark ? "#0D1318" : "#F7F3EB");
     renderIcon(dark);
   }
 
