@@ -1203,7 +1203,7 @@ footer a:hover{color:var(--teal-hover)}
   padding:15px 18px;margin:16px 0;border-radius:var(--radius);
   color:var(--ink);
 }
-.legal-main a{color:var(--main);text-decoration:underline;text-underline-offset:3px}
+.legal-main a:not(.act-ext):not(.copy-btn){color:var(--main);text-decoration:underline;text-underline-offset:3px}
 .legal-footer .in{
   max-width:880px;display:flex;flex-wrap:wrap;
   align-items:center;justify-content:space-between;gap:10px;
