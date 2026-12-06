@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'none';">
   <title>개인정보처리방침 | 외신의 눈</title>
   <meta name="description" content="외신의 눈 개인정보처리방침">
   <meta name="theme-color" content="#0B1B26">
@@ -27,11 +29,12 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="preload" as="font" type="font/woff2" href="assets/pretendard.woff2" crossorigin>
   <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/theme.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">본문으로 바로가기</a>
   <div class="util">
-    <div class="in" style="max-width:880px">
+    <div class="in util-narrow">
       <span>외신의 눈 · 공식 정책 안내</span>
       <div class="r">
         <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="화면 테마 전환">
@@ -77,7 +80,7 @@
 <tr><th>제공자·국가</th><td>GitHub, Inc. · 미국</td></tr>
 <tr><th>처리 항목</th><td>사이트 접속 시 기술적으로 전송되는 접속 기록(IP 주소, 브라우저 정보, 접속 일시 등)</td></tr>
 <tr><th>처리 목적</th><td>사이트 전송, 보안, 서비스 안정성 유지</td></tr>
-<tr><th>참고</th><td>운영자는 이 기록을 전달받거나 보관하지 않습니다. 처리 방식은 <a href="https://docs.github.com/ko/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">깃허브 개인정보 처리방침</a>을 따릅니다.</td></tr>
+<tr><th>참고</th><td>운영자는 이 기록을 전달받거나 보관하지 않습니다. 처리 방식은 <a href="https://docs.github.com/ko/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">깃허브 개인정보 처리방침</a>을 따릅니다.</td></tr>
 </table>
 
 <h2>4. 제3자 제공</h2>
@@ -92,15 +95,15 @@
 <h2>7. 개인정보 보호책임자</h2>
 <table>
 <tr><th>책임자</th><td>외신의 눈 운영자</td></tr>
-<tr><th>연락처</th><td>인스타그램 <a href="https://www.instagram.com/oesineye/" rel="noopener">@oesineye</a> 메시지(DM)</td></tr>
+<tr><th>연락처</th><td>인스타그램 <a href="https://www.instagram.com/oesineye/" target="_blank" rel="noopener noreferrer">@oesineye</a> 메시지(DM)</td></tr>
 </table>
 
 <h2>8. 권익 침해 구제 방법</h2>
 <ul>
-<li>개인정보침해신고센터: 국번 없이 118 · <a href="https://privacy.kisa.or.kr" rel="noopener">privacy.kisa.or.kr</a></li>
-<li>개인정보분쟁조정위원회: 1833-6972 · <a href="https://www.kopico.go.kr" rel="noopener">www.kopico.go.kr</a></li>
-<li>대검찰청 사이버수사과: 국번 없이 1301 · <a href="https://www.spo.go.kr" rel="noopener">www.spo.go.kr</a></li>
-<li>경찰청 사이버수사국: 국번 없이 182 · <a href="https://ecrm.police.go.kr" rel="noopener">ecrm.police.go.kr</a></li>
+<li>개인정보침해신고센터: 국번 없이 118 · <a href="https://privacy.kisa.or.kr" target="_blank" rel="noopener noreferrer">privacy.kisa.or.kr</a></li>
+<li>개인정보분쟁조정위원회: 1833-6972 · <a href="https://www.kopico.go.kr" target="_blank" rel="noopener noreferrer">www.kopico.go.kr</a></li>
+<li>대검찰청 사이버수사과: 국번 없이 1301 · <a href="https://www.spo.go.kr" target="_blank" rel="noopener noreferrer">www.spo.go.kr</a></li>
+<li>경찰청 사이버수사국: 국번 없이 182 · <a href="https://ecrm.police.go.kr" target="_blank" rel="noopener noreferrer">ecrm.police.go.kr</a></li>
 </ul>
 
 <h2>9. 방침의 변경</h2>
@@ -112,16 +115,5 @@
       <span><a href="./">홈</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관·권리침해 신고</a></span>
     </div>
   </footer>
-  <script>
-  (function(){
-    const btn=document.getElementById("themeBtn"),lbl=document.getElementById("themeLabel"),ico=document.getElementById("themeIcon");
-    const mq=window.matchMedia("(prefers-color-scheme: dark)");
-    const isDark=()=>{const a=document.documentElement.getAttribute("data-theme");return a?a==="dark":mq.matches;};
-    const sync=()=>{const d=isDark();btn.setAttribute("aria-pressed",String(d));lbl.textContent=d?"라이트 모드":"다크 모드";ico.innerHTML=d?'<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>':'<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';};
-    btn.addEventListener("click",()=>{document.documentElement.setAttribute("data-theme",isDark()?"light":"dark");sync();});
-    if(mq.addEventListener) mq.addEventListener("change",sync);
-    sync();
-  })();
-  </script>
 </body>
 </html>
