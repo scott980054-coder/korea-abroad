@@ -47,6 +47,7 @@
   let ITEMS = [];
   let LAST = "";
   let NOTE = "";
+  let ADS = { slots: {} };
   let USED = new Map();
   let readerList = [];
   let readerIdx = -1;
@@ -230,6 +231,56 @@
       a.rel = "noopener noreferrer";
     }
     return a;
+  }
+
+  function safeAdHref(u) {
+    const s = String(u || "").trim();
+    if (s.startsWith("https://")) return { href: s, external: true };
+    if (s === "advertise.html" || s === "/advertise.html") return { href: s, external: false };
+    return { href: "advertise.html", external: false };
+  }
+
+  function safeLocalImg(p) {
+    const s = String(p || "").trim();
+    return /^(assets|img)\/[a-zA-Z0-9._-]+$/.test(s) ? s : "";
+  }
+
+  function buildAdSlot(slotKey, variant) {
+    const cfg = ADS && ADS.slots ? ADS.slots[slotKey] : null;
+    if (!cfg) return null;
+    const dest = safeAdHref(cfg.url);
+    const box = el("aside", `ad-slot ad-${variant}${cfg.active ? " is-live" : " is-house"}`);
+    box.setAttribute("aria-label", cfg.active ? "광고" : "광고 및 제휴 안내");
+
+    const top = el("div", "ad-top");
+    top.append(el("span", "ad-badge", cfg.label || (cfg.active ? "광고" : "AD · 광고 안내")));
+    if (cfg.size) top.append(el("span", "ad-size", cfg.size));
+    box.append(top);
+
+    const a = el("a", "ad-link");
+    a.href = dest.href;
+    if (dest.external) {
+      a.target = "_blank";
+      a.rel = cfg.active ? "noopener noreferrer sponsored" : "noopener noreferrer";
+    }
+
+    const imgSrc = cfg.active ? safeLocalImg(cfg.image) : "";
+    if (imgSrc) {
+      const img = el("img", "ad-img");
+      img.src = imgSrc;
+      img.alt = cfg.alt || cfg.title || "스폰서 배너";
+      img.loading = "lazy";
+      img.decoding = "async";
+      a.append(img);
+    } else {
+      const body = el("div", "ad-body");
+      if (cfg.title) body.append(el("strong", "ad-title", cfg.title));
+      if (cfg.desc) body.append(el("p", "ad-desc", cfg.desc));
+      a.append(body);
+      if (cfg.cta) a.append(el("span", "ad-cta", cfg.cta));
+    }
+    box.append(a);
+    return box;
   }
 
   function kicker(it, opts = {}) {
@@ -465,6 +516,9 @@
       shell.append(rel);
     }
 
+    const readerAd = buildAdSlot("reader_banner", "reader");
+    if (readerAd) shell.append(readerAd);
+
     if (readerList.length > 1) {
       const nav = el("div", "reader-nav");
       const prev = el("button", "copy-btn", "‹ 이전 기사");
@@ -635,6 +689,9 @@
     if (NOTE) br.append(el("p", "brief-note", `최근 수집 · ${NOTE}`));
     col.append(br);
 
+    const sideAd = buildAdSlot("sidebar_rect", "rect");
+    if (sideAd) col.append(sideAd);
+
     if (featuredQuoteItem && featuredQuoteItem.view) {
       const dq = el("section", "desk-quote");
       dq.append(el("span", "desk-quote-label", "오늘의 한 줄 시선"));
@@ -696,41 +753,19 @@
     }
     const sorted = [...pressItems].sort((a, b) => (isNew(b) - isNew(a)) || String(b.sort).localeCompare(String(a.sort)));
     const top = sorted[0];
-    const duoItems = sorted.slice(1, 3);
-    const wireItems = sorted.slice(3, 8);
+    const leadList = sorted.slice(1, 5);
+    const gridRow1 = sorted.slice(5, 8);
+    const gridRow2 = sorted.slice(8, 11);
     const quotePick = sorted.find((x, idx) => idx > 0 && x.view) || top;
 
-    const sheet = el("section", "broadsheet");
-    sheet.setAttribute("aria-label", "1면 주요 외신");
+    const portal = el("section", "portal-shell");
+    portal.setAttribute("aria-label", "주요 외신 뉴스");
 
-    // Left column: Reuters-style chronological wire
-    const wireCol = el("div", "col-wire");
-    const wk = el("div", "col-kicker");
-    wk.append(el("h2", "", "최신 와이어"), el("small", "", `${wireItems.length}건`));
-    wireCol.append(wk);
-    const ul = el("ul", "wire-list");
-    for (const it of wireItems) {
-      const li = el("li", "wire-item");
-      const a = link(it);
-      a.append(kicker(it, { compact: true }), el("h3", "hl clamp3", headline(it)));
-      if (it.title) {
-        const en = el("span", "en clamp2", it.title);
-        en.setAttribute("translate", "no");
-        a.append(en);
-      }
-      const wf = el("div", "wire-foot");
-      wf.append(briefBtn(it, sorted, "브리핑 읽기"));
-      const em = link(it);
-      em.className = "ext-mini";
-      em.textContent = "원문 ↗";
-      wf.append(em);
-      li.append(a, wf);
-      ul.append(li);
-    }
-    wireCol.append(ul);
+    const mainCol = el("div", "portal-main");
 
-    // Center column: FT/NYT hero centerpiece + 2-column feature duo
-    const centerCol = el("div", "col-center");
+    // Top digital news lead split: flagship hero left + 4 thumbnail headlines right
+    const lead = el("div", "portal-lead");
+
     const topWrap = el("article", "top-card");
     const t = link(top);
     t.classList.add("top-link");
@@ -762,14 +797,41 @@
     share.onclick = () => copyInsight(top);
     acts.append(rd, ext, cpy, share);
     topWrap.append(acts);
-    centerCol.append(topWrap);
+    lead.append(topWrap);
 
-    if (duoItems.length) {
-      const duo = el("div", "duo");
-      for (const it of duoItems) {
-        const art = el("article", "duo-item");
+    const hlCol = el("div", "lead-list-wrap");
+    const hk = el("div", "col-kicker");
+    hk.append(el("h2", "", "주요 헤드라인"), el("small", "", `최신 ${leadList.length}건`));
+    hlCol.append(hk);
+    const ul = el("ul", "lead-list");
+    for (const it of leadList) {
+      const li = el("li", "lead-item");
+      const a = link(it);
+      a.className = "lead-item-link";
+      const txt = el("div", "lead-item-txt");
+      txt.append(kicker(it, { compact: true }), el("h3", "hl clamp2", headline(it)));
+      const thumb = mediaFigure(it, { cap: false, lazy: false, decorative: true, w: 184, h: 124 });
+      thumb.classList.add("lead-thumb");
+      a.append(txt, thumb);
+      const wf = el("div", "wire-foot");
+      wf.append(briefBtn(it, sorted, "브리핑 읽기"));
+      const em = link(it);
+      em.className = "ext-mini";
+      em.textContent = "원문 ↗";
+      wf.append(em);
+      li.append(a, wf);
+      ul.append(li);
+    }
+    hlCol.append(ul);
+    lead.append(hlCol);
+    mainCol.append(lead);
+
+    const buildNewsRow = (list) => {
+      const grid = el("div", "news-grid");
+      for (const it of list) {
+        const art = el("article", "news-card");
         const a = link(it);
-        a.append(mediaFigure(it, { cap: false, lazy: false, w: 360, h: 202 }), kicker(it, { compact: true }), el("h3", "hl clamp3", headline(it)));
+        a.append(mediaFigure(it, { cap: false, lazy: false, w: 360, h: 202 }), kicker(it, { compact: true }), el("h3", "hl clamp2", headline(it)));
         art.append(a);
         if (it.view) {
           const dv = el("p", "duo-view clamp2");
@@ -778,21 +840,36 @@
         }
         const wf = el("div", "wire-foot");
         wf.append(briefBtn(it, sorted, "브리핑 읽기"));
+        const em = link(it);
+        em.className = "ext-mini";
+        em.textContent = "원문 ↗";
+        wf.append(em);
         art.append(wf);
-        duo.append(art);
+        grid.append(art);
       }
-      centerCol.append(duo);
+      return grid;
+    };
+
+    if (gridRow1.length) {
+      const gHead = el("div", "sub-kicker");
+      gHead.append(el("h2", "", "지금 주목할 외신"), el("small", "", "사진·요약 한눈에 보기"));
+      mainCol.append(gHead, buildNewsRow(gridRow1));
     }
 
-    sheet.append(wireCol, centerCol, buildDeskColumn(quotePick));
-    main.append(sheet);
+    const midAd = buildAdSlot("mid_banner", "strip");
+    if (midAd) mainCol.append(midAd);
+
+    if (gridRow2.length) mainCol.append(buildNewsRow(gridRow2));
+
+    portal.append(mainCol, buildDeskColumn(quotePick));
+    main.append(portal);
 
     // Full-width 3-column section directory
-    const used = new Set([top, ...duoItems, ...wireItems]);
+    const used = new Set([top, ...leadList, ...gridRow1, ...gridRow2]);
     const dir = el("section", "directory");
-    dir.setAttribute("aria-label", "분야별 외신");
+    dir.setAttribute("aria-label", "분야별 뉴스");
     const dh = el("div", "dir-head");
-    dh.append(el("h2", "", "분야별 외신"), el("span", "", `총 ${pressItems.length}건 · 분야별 주요 보도`));
+    dh.append(el("h2", "", "분야별 뉴스"), el("span", "", `총 ${pressItems.length}건 · 분야별 주요 외신`));
     dir.append(dh);
 
     const blocks = el("div", "blocks");
@@ -1179,7 +1256,7 @@
   (async () => {
     const main = document.getElementById("main");
     try {
-      const [items, st] = await Promise.all([
+      const [items, st, adsCfg] = await Promise.all([
         fetch("data/items.json", { cache: "no-cache" }).then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
@@ -1187,10 +1264,14 @@
         fetch("data/status.json", { cache: "no-cache" }).then((r) => {
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
-        })
+        }),
+        fetch("data/ads.json", { cache: "no-cache" })
+          .then((r) => (r.ok ? r.json() : { slots: {} }))
+          .catch(() => ({ slots: {} }))
       ]);
       LAST = String(st.lastRun || "");
       NOTE = String(st.note || "");
+      ADS = adsCfg && typeof adsCfg === "object" ? adsCfg : { slots: {} };
       const upd = document.getElementById("upd");
       if (upd) upd.textContent = LAST ? `최근 수집 ${LAST.replace(/-/g, ".")}` : "수집 대기";
       ITEMS = (Array.isArray(items) ? items : []).sort((a, b) => String(b.sort).localeCompare(String(a.sort)));

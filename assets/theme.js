@@ -42,7 +42,7 @@
     const dark = isDark();
     btn.setAttribute("aria-pressed", String(dark));
     lbl.textContent = dark ? "라이트 모드" : "다크 모드";
-    if (metaTheme) metaTheme.setAttribute("content", dark ? "#0D1318" : "#F7F3EB");
+    if (metaTheme) metaTheme.setAttribute("content", dark ? "#0B1120" : "#FFFFFF");
     renderIcon(dark);
   }
 

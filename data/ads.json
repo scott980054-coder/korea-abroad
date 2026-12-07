@@ -1,0 +1,39 @@
+{
+  "updated": "2026-12-07",
+  "inquiryUrl": "advertise.html",
+  "slots": {
+    "sidebar_rect": {
+      "active": false,
+      "size": "300×250",
+      "label": "AD · 광고 안내",
+      "title": "메인 우측 배너 자리 (300×250)",
+      "desc": "경제·국제 이슈 독자가 가장 먼저 보는 우측 고정 지면입니다.",
+      "cta": "광고·제휴 문의 ›",
+      "url": "advertise.html",
+      "image": "",
+      "alt": ""
+    },
+    "mid_banner": {
+      "active": false,
+      "size": "728×90 · 모바일 320×100",
+      "label": "AD · SPONSORED",
+      "title": "외신의 눈 메인 가로 배너 지면 (728×90)",
+      "desc": "팝업 없이 깔끔하게 노출되는 인터넷 뉴스 표준 가로 배너입니다. 인스타 @oesineye 연계도 가능합니다.",
+      "cta": "지면 규격·문의 ›",
+      "url": "advertise.html",
+      "image": "",
+      "alt": ""
+    },
+    "reader_banner": {
+      "active": false,
+      "size": "네이티브 스폰서 바",
+      "label": "AD",
+      "title": "외신의 눈 브리핑 하단 스폰서 문의",
+      "desc": "기사 브리핑 창 하단에 브랜드 한 줄 메시지를 노출할 수 있습니다.",
+      "cta": "안내 보기 ›",
+      "url": "advertise.html",
+      "image": "",
+      "alt": ""
+    }
+  }
+}
